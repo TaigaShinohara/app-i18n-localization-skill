@@ -1,0 +1,12 @@
+{
+  "common": {
+    "ok": "Confirmation button in dialogs."
+  },
+  "home": {
+    "items": "Item count label under the list header. Do not use '=0' here: the empty state is the separate key home.items_empty (Android <plurals> cannot express exact matches).",
+    "items_empty": "Empty-state text shown when the list has no items."
+  },
+  "settings": {
+    "language": "Settings row label (noun), not a verb."
+  }
+}

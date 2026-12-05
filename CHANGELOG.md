@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.2.0 - 2026-12-05
+
+0.1.1 の再レビューで見つけた欠陥を、共通の ICU 構文解析器を土台に直した版。
+
+### 変更（互換性に注意）
+
+- convert: 変換できない文（Chrome の複数形、Android の完全一致・select・offset・入れ子）を、壊れた生の ICU として書かずに `SKIPPED` と表示して終了コード 1 で止まるようにした。承知の上で進める場合は `--allow-unconverted`。
+- validate: 厳格モードの既定は維持しつつ、部分訳のための `--allow-missing --min-coverage` を追加。正本が読めない場合は終了コード 2。
+- テンプレートの `home.items` から `=0` を外し、0 件の文を別キー `home.items_empty` に分けた。
+
+### 修正
+
+- convert（Android）: 単純な複数形を `<plurals>` に変換。`zh-Hans-CN` と `zh-Hant` が同じ `values-zh` に潰れる問題を修正（`values-b+zh+Hans+CN` 形式）。変数の位置番号を正本ロケールの登場順に固定（従来は訳文の語順で番号が変わり、コードの引数順とずれた）。ICU の引用（`''` と `'{x}'`）を解釈し、アポストロフィの二重エスケープを解消。数値・配列など文字列でない値、リソース名の衝突、Java 予約語を検出。`%` は引数のある文だけ `%%`、ない文は `formatted="false"`。
+- convert（Chrome）: ロケールを Chrome の対応集合に写像（`zh_CN` `zh_TW` `pt_BR` など）。リテラルの `$` を `$$` に。プレースホルダの位置番号を正本順に固定。キー名の衝突とプレースホルダ名の大文字小文字衝突を検出。`_notes.json` を `description` に反映。
+- convert: 擬似ロケール（en-XA、ar-XB）を出力から除外。
+- validate: ICU の引用規則を解釈（誤検知の解消）。入れ子の plural/select ごとに `other` を検査。HTML タグと printf トークンの一致を検査。言語ごとの複数形カテゴリを検査。配列・数値などの値とキーの衝突を検出。
+- pseudo: HTML タグ（属性込み）、URL、printf、Chrome プレースホルダを保護（従来はタグと URL を壊していた）。不正な ICU はエラーにする。
+
+### 追加
+
+- `scripts/translate_diff.py`: サービスに依存しない差分翻訳（status / export / import / review / adopt / prune）。
+- `scripts/_icu.py` と `scripts/_catalog.py`: 共通の ICU 構文解析器とカタログ読み込み。
+- `tests/`（44 件）と GitHub Actions の CI（Python 3.9 / 3.11 / 3.13）。
+- `references/retrofit.md`（既存コードの移行手順）と `references/sources.md`（出典と確認先）。
+- `templates/messages/_notes.json`（文脈メモ）。
+
+### 文書
+
+- `description` に発動語（i18n、ローカライズ、翻訳追加ほか、英語併記）を追加。
+- 特定の実行環境に依存した記述（外部コネクタ、tracked item）と、存在しない他スキルへの参照を削除。
+- 「対応率9割で公開」と「検証失敗で公開しない」の矛盾を、部分訳モードの条件つき運用に整理。
+- 第一候補だった外部 CLI の断定をやめ、同梱の差分管理を既定にした。
+- README の「動作検証済み」を、テストと CI の実態に合わせて書き直し、既知の制限を明記。
+
 ## 0.1.1 - 2026-11-16
 
 厳格レビューによる修正版。境界ケースの実テストで見つけた欠陥を修正した。
