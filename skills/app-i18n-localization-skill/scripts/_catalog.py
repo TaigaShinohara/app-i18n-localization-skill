@@ -1,4 +1,4 @@
-"""Catalog loading and message comparison shared by the easy_i18n scripts.
+"""Catalog loading and message comparison shared by the app-i18n-localization-skill scripts.
 
 Catalog layout (see SKILL.md):
   messages/<locale>.json   one file per locale, nested objects, string leaves

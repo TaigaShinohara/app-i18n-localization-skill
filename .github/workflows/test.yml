@@ -16,7 +16,7 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Bundled templates validate
-        run: python skills/easy_i18n/scripts/validate_locales.py skills/easy_i18n/templates/messages
+        run: python skills/app-i18n-localization-skill/scripts/validate_locales.py skills/app-i18n-localization-skill/templates/messages
       - name: Pseudo-locale smoke test
         run: |
-          python skills/easy_i18n/scripts/pseudo_localize.py skills/easy_i18n/templates/messages/en.json "$RUNNER_TEMP/en-XA.json"
+          python skills/app-i18n-localization-skill/scripts/pseudo_localize.py skills/app-i18n-localization-skill/templates/messages/en.json "$RUNNER_TEMP/en-XA.json"

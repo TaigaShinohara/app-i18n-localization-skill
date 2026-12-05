@@ -1,5 +1,5 @@
 ---
-name: easy_i18n
+name: app-i18n-localization-skill
 description: "アプリ・サイト・Chrome拡張の多言語対応（i18n・l10n・ローカライズ・翻訳追加・英語対応・多言語化・ストア掲載文の翻訳）を、正本を1つの意味キー＋ICUカタログに絞り、差分だけ翻訳し、機械検証して進める。Web（Next.js・Vite）・Android・iOS/macOS・Chrome拡張。Use for internationalization, localization, adding languages, translating UI strings, ICU MessageFormat, plural rules, and validating locale files."
 ---
 

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "easy_i18n" / "scripts"
+SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "app-i18n-localization-skill" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 

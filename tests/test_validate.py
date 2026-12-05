@@ -96,7 +96,7 @@ class ValidateTests(CatalogCase):
 
     def test_templates_pass(self):
         from pathlib import Path
-        tpl = Path(__file__).resolve().parent.parent / "skills" / "easy_i18n" / "templates" / "messages"
+        tpl = Path(__file__).resolve().parent.parent / "skills" / "app-i18n-localization-skill" / "templates" / "messages"
         code, out = self.run_main(v, [str(tpl)])
         self.assertEqual(code, 0, out)
 
