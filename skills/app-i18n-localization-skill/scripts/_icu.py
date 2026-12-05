@@ -1,4 +1,4 @@
-"""ICU MessageFormat parser shared by the easy_i18n scripts.
+"""ICU MessageFormat parser shared by the app-i18n-localization-skill scripts.
 
 Supports the first-generation ICU MessageFormat subset used in catalogs:
 simple arguments, number/date/time/spellout/ordinal/duration arguments with

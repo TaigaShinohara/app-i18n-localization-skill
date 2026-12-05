@@ -20,7 +20,7 @@
 
 ## スキル構成
 
-`skills/easy_i18n/`
+`skills/app-i18n-localization-skill/`
 
 - `SKILL.md` — 本体（進め方、絶対のルール、方式判定、カタログ、翻訳、配布、移行、検証、ストア掲載文）
 - `references/` — 判断表、ICU チートシート、プラットフォーム別ガイド、翻訳ワークフロー、既存コードの移行手順、落とし穴と確認リスト、ストア掲載文、出典と確認先
@@ -41,7 +41,7 @@
 
 ## インストール
 
-このリポジトリを取得し、`skills/easy_i18n/` フォルダを使うエージェントのスキルディレクトリへコピーします。`SKILL.md` 冒頭の frontmatter（name / description）が登録情報です。
+このリポジトリを取得し、`skills/app-i18n-localization-skill/` フォルダを使うエージェントのスキルディレクトリへコピーします。`SKILL.md` 冒頭の frontmatter（name / description）が登録情報です。
 
 - Claude Code: `~/.claude/skills/` またはプロジェクトの `.claude/skills/`
 - Codex: `~/.codex/skills/`
@@ -53,17 +53,17 @@
 
 対象アプリとプラットフォーム、追加したい言語を添えて依頼します。
 
-> `$easy_i18n` を使って、このアプリを英語とスペイン語に対応させて。
+> `$app-i18n-localization-skill` を使って、このアプリを英語とスペイン語に対応させて。
 
 > この Chrome 拡張の多言語対応を点検して。未訳とプレースホルダ崩れがないか検証して。
 
 スクリプトの例:
 
 ```bash
-python3 skills/easy_i18n/scripts/validate_locales.py messages
-python3 skills/easy_i18n/scripts/translate_diff.py status
-python3 skills/easy_i18n/scripts/translate_diff.py export --locale ja --out work-ja.json
-python3 skills/easy_i18n/scripts/translate_diff.py import ja-result.json
+python3 skills/app-i18n-localization-skill/scripts/validate_locales.py messages
+python3 skills/app-i18n-localization-skill/scripts/translate_diff.py status
+python3 skills/app-i18n-localization-skill/scripts/translate_diff.py export --locale ja --out work-ja.json
+python3 skills/app-i18n-localization-skill/scripts/translate_diff.py import ja-result.json
 ```
 
 ## テスト
@@ -74,7 +74,7 @@ python3 -m unittest discover -s tests -v
 
 ## 調査について
 
-方式選定は 2026-11-16 時点の公開資料に基づきます。確認先は `skills/easy_i18n/references/sources.md` にまとめています。ライブラリの版、価格、対応ロケールは変わるため、採用前に公式で現行を確認してください。費用や膨張率の数値は目安です。
+方式選定は 2026-11-16 時点の公開資料に基づきます。確認先は `skills/app-i18n-localization-skill/references/sources.md` にまとめています。ライブラリの版、価格、対応ロケールは変わるため、採用前に公式で現行を確認してください。費用や膨張率の数値は目安です。
 
 ## 状態
 
