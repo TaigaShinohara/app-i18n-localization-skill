@@ -1,1 +1,27 @@
-{"app":{"name":"My App","tagline":"A short line that says what the app does"},"common":{"cancel":"Cancel","loading":"Loading…","ok":"OK","retry":"Retry","save":"Save"},"home":{"items":"{count, plural, =0 {No items yet} one {# item} other {# items}}","title":"Home","welcome":"Welcome back, {name}"},"meta":{"description":"Store and search engines see this line. Localize it per locale.","title":"My App — what it does in one line"},"settings":{"language":"Language","title":"Settings"}}
+{
+  "app": {
+    "name": "My App",
+    "tagline": "A short line that says what the app does"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "ok": "OK",
+    "retry": "Retry",
+    "save": "Save"
+  },
+  "home": {
+    "items": "{count, plural, one {# item} other {# items}}",
+    "items_empty": "No items yet",
+    "title": "Home",
+    "welcome": "Welcome back, {name}"
+  },
+  "meta": {
+    "description": "Store and search engines see this line. Localize it per locale.",
+    "title": "My App — what it does in one line"
+  },
+  "settings": {
+    "language": "Language",
+    "title": "Settings"
+  }
+}

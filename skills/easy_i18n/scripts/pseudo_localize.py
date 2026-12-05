@@ -2,23 +2,34 @@
 """Generate a pseudo-localized catalog from the source catalog.
 
 Pseudo-localization accents vowels, wraps each string in brackets and
-expands it by roughly 30 to 40 percent. Run the app in this locale before
-any real translation to expose hardcoded strings, truncation and encoding
+expands it by roughly 35 percent. Run the app in this locale before any
+real translation to expose hardcoded strings, truncation and encoding
 problems.
 
-ICU-aware: literal text inside plural/select branches is accented too,
-while variable names, ICU keywords and selectors are copied verbatim, so
-the pseudo catalog still parses as valid ICU. For messages that contain
-an ICU block, the expansion padding lands as trailing literal text after
-the block. That is deliberate for a layout smoke test: it stays visible
-in every branch and makes overflow easy to spot.
+The message is parsed as ICU, so only literal text is accented. These
+are copied verbatim and the output stays valid for the real runtime:
+  - ICU variables, argument types, selectors, `#`
+  - HTML-like tags (<b>, <a href="...">) including attributes
+  - URLs (http://, https://)
+  - printf tokens (%s, %1$d) and Chrome placeholders ($NAME$)
+Quoting is normalized (a literal apostrophe is written as '').
+For messages with a plural/select block the expansion padding is added
+as trailing literal text after the block, so it shows in every branch.
 
 Usage:
-  python3 pseudo_localize.py messages/en.json messages/en-XA.json
+  python3 pseudo_localize.py messages/en.json messages/en-XA.json [--expand 0.35]
+
+The output file is a development aid. Do not ship it: convert_catalog.py
+skips en-XA and ar-XB by default for that reason.
 """
+import argparse
 import json
+import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _icu  # noqa: E402
 
 ACCENT = str.maketrans({
     "a": "à", "e": "ē", "i": "ï", "o": "ō", "u": "ū",
@@ -27,137 +38,73 @@ ACCENT = str.maketrans({
     "C": "Ç", "N": "Ñ", "S": "Š", "Y": "Ÿ",
 })
 
-ICU_BRANCH_TYPES = {"plural", "select", "selectordinal"}
+PROTECT_RE = re.compile(
+    r"(</?[A-Za-z][^<>]*>"            # tags with attributes
+    r"|https?://[^\s<>\"')]+"          # URLs
+    r"|%(?:\d+\$)?[sdifu@]"            # printf tokens
+    r"|\$[A-Za-z0-9_@]+\$)"            # chrome placeholders
+)
 
 
 def accent(text):
-    return text.translate(ACCENT)
+    parts = PROTECT_RE.split(text)
+    # re.split with one capture group: odd indexes are the protected parts.
+    return "".join(p if i % 2 else p.translate(ACCENT) for i, p in enumerate(parts))
 
 
-def parse_message(s, i, nested):
-    """Accent literal text from index i. Returns (text, next_i).
-
-    When nested is True, stops after the matching closing brace.
-    Argument headers and selectors are copied verbatim.
-    """
+def transform(nodes):
     out = []
-    buf = []
-    n = len(s)
-
-    def flush():
-        if buf:
-            out.append(accent("".join(buf)))
-            buf.clear()
-
-    while i < n:
-        ch = s[i]
-        if ch == "{":
-            flush()
-            arg, i = parse_arg(s, i)
-            out.append(arg)
-        elif ch == "}":
-            if nested:
-                flush()
-                return "".join(out), i + 1
-            buf.append(ch)
-            i += 1
+    for node in nodes:
+        if isinstance(node, _icu.Text):
+            out.append(_icu.Text(accent(node.value)))
+        elif isinstance(node, _icu.Choice):
+            out.append(_icu.Choice(
+                node.name, node.kind, node.offset,
+                [(sel, transform(body)) for sel, body in node.branches],
+            ))
         else:
-            buf.append(ch)
-            i += 1
-    flush()
-    return "".join(out), i
+            out.append(node)
+    return out
 
 
-def parse_arg(s, i):
-    """Parse one { ... } argument starting at s[i] == '{'. Verbatim
-    header, accented branch bodies for plural/select types."""
-    n = len(s)
-    out = ["{"]
-    i += 1
-    # Variable name and optional type: copy until ',' or '}' or '{'.
-    header = []
-    arg_type = None
-    parts = 0
-    while i < n:
-        ch = s[i]
-        if ch == ",":
-            parts += 1
-            header.append(ch)
-            i += 1
-        elif ch == "}":
-            out.append("".join(header))
-            out.append("}")
-            return "".join(out), i + 1
-        elif ch == "{":
-            # Start of the first branch body in a plural/select style.
-            break
-        else:
-            header.append(ch)
-            i += 1
-            if parts == 1:
-                word = "".join(header).split(",")[-1].strip()
-                if word:
-                    arg_type = word
-    out.append("".join(header))
-    if arg_type not in ICU_BRANCH_TYPES:
-        # Format pattern (number/date/time style) or malformed input:
-        # copy verbatim up to the matching closing brace.
-        depth = 1
-        while i < n and depth:
-            if s[i] == "{":
-                depth += 1
-            elif s[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    i += 1
-                    break
-            out.append(s[i])
-            i += 1
-        out.append("}")
-        return "".join(out), i
-    # Style: repeated `selector { body }` chunks, then the closing brace.
-    while i < n:
-        # Selector: copy spaces and the selector token verbatim.
-        while i < n and s[i] not in "{}":
-            out.append(s[i])
-            i += 1
-        if i < n and s[i] == "{":
-            out.append("{")
-            body, i = parse_message(s, i + 1, nested=True)
-            out.append(body)
-            out.append("}")
-        elif i < n and s[i] == "}":
-            out.append("}")
-            return "".join(out), i + 1
-    return "".join(out), i
+def pseudo(text, expand=0.35):
+    nodes = transform(_icu.parse(text))
+    pad = "ē" * max(1, int(len(text) * expand))
+    return "[" + _icu.serialize(nodes) + " " + pad + "]"
 
 
-def pseudo(text):
-    body, _ = parse_message(text, 0, nested=False)
-    pad_len = max(1, int(len(text) * 0.35))
-    return "[" + body + " " + "ē" * pad_len + "]"
-
-
-def walk(obj):
+def walk(obj, path, expand, errors):
     if isinstance(obj, dict):
-        return {k: walk(v) for k, v in obj.items()}
+        return {k: walk(v, f"{path}.{k}" if path else k, expand, errors) for k, v in obj.items()}
     if isinstance(obj, str):
-        return pseudo(obj)
+        try:
+            return pseudo(obj, expand)
+        except _icu.IcuError as exc:
+            errors.append(f"{path}: {exc}")
+            return obj
     return obj
 
 
-def main():
-    if len(sys.argv) != 3:
-        print(__doc__)
-        return 2
-    src = Path(sys.argv[1])
-    dst = Path(sys.argv[2])
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("source")
+    parser.add_argument("output")
+    parser.add_argument("--expand", type=float, default=0.35)
+    args = parser.parse_args(argv)
+
+    src = Path(args.source)
     data = json.loads(src.read_text(encoding="utf-8"))
-    dst.write_text(
-        json.dumps(walk(data), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
+    errors = []
+    result = walk(data, "", args.expand, errors)
+    if errors:
+        print(f"FAILED: {len(errors)} message(s) are not valid ICU; fix the source first")
+        for line in errors:
+            print(f"  - {line}")
+        return 1
+    Path(args.output).write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"Wrote pseudo locale: {dst}")
+    print(f"Wrote pseudo locale: {args.output}")
     return 0
 
 
